@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#090914">
+<title>BEAT TAP</title>
+<style>
+:root{--bg:#090914;--panel:#121326;--muted:#8587a8;--white:#f5f5ff;--pink:#ff4da6;--cyan:#45e6ff;--violet:#9b75ff;--lime:#c5ff65}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% -15%,#28204d 0,#090914 55%);color:var(--white);font-family:Inter,system-ui,Arial,sans-serif;min-height:100vh;display:flex;justify-content:center;align-items:center;padding:16px}
+.app{width:min(100%,520px);min-height: min(880px, calc(100dvh - 32px));display:flex;flex-direction:column;gap:14px}
+.top{display:flex;justify-content:space-between;align-items:center}.brand{font-weight:950;letter-spacing:.18em;font-size:20px}.brand span{color:var(--pink)}.tag{font-size:10px;color:var(--muted);letter-spacing:.16em}
+.panel{background:linear-gradient(145deg,rgba(25,26,51,.94),rgba(14,15,31,.96));border:1px solid #343452;border-radius:22px;padding:20px;box-shadow:0 18px 50px #0007}
+h1{font-size:clamp(36px,10vw,54px);line-height:.95;margin:8px 0 12px;letter-spacing:-.06em}h1 em{font-style:normal;color:var(--pink);text-shadow:0 0 24px #ff4da655}
+p{color:#b5b6d0;line-height:1.5;margin:8px 0 18px}.eyebrow{font-size:10px;letter-spacing:.22em;color:var(--cyan);font-weight:800}
+button,select{font:inherit}button{border:0;border-radius:14px;padding:14px 18px;font-weight:850;cursor:pointer;color:#0b0b17;background:linear-gradient(100deg,var(--pink),#ff8a70);box-shadow:0 8px 25px #ff4da633}
+button.secondary{background:#242540;color:var(--white);box-shadow:none;border:1px solid #444565}button:active{transform:scale(.98)}
+.row{display:flex;gap:10px;align-items:center}.row>*{flex:1}.small{font-size:12px;color:var(--muted)}
+select{width:100%;background:#20213b;color:white;border:1px solid #444565;border-radius:12px;padding:12px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stat{background:#0d0e20;border:1px solid #2c2d49;border-radius:14px;padding:10px;text-align:center}.stat b{display:block;font-size:21px}.stat span{font-size:9px;color:var(--muted);letter-spacing:.12em}
+#game{display:none;gap:12px;flex:1;flex-direction:column}.gamehead{display:flex;justify-content:space-between;align-items:center}.score{font-size:25px;font-weight:900}.combo{color:var(--lime);font-weight:900}
+.board{position:relative;flex:1;min-height:430px;max-height:600px;overflow:hidden;border:1px solid #393956;border-radius:20px;background:linear-gradient(180deg,#111226,#0b0c19);display:grid;grid-template-columns:repeat(4,1fr);touch-action:manipulation}
+.lane{position:relative;border-right:1px solid #282943;background:linear-gradient(180deg,#ffffff03,#ffffff00)}.lane:last-child{border:0}.lane:nth-child(odd){background-color:#ffffff04}
+.note{position:absolute;width:72%;height:18px;left:14%;top:-24px;border-radius:8px;box-shadow:0 0 18px currentColor,0 0 32px currentColor}.note:after{content:"";position:absolute;inset:4px;border-radius:5px;background:#ffffff99}
+.hitline{position:absolute;left:0;right:0;bottom:78px;height:3px;background:#ffffffb0;box-shadow:0 0 16px white;z-index:3;pointer-events:none}
+.hitline:before{content:"";position:absolute;left:0;right:0;top:-6px;height:15px;background:linear-gradient(90deg,transparent,#ffffff24,transparent)}
+.keys{position:absolute;left:0;right:0;bottom:0;height:68px;display:grid;grid-template-columns:repeat(4,1fr);z-index:4}.key{border:1px solid #ffffff25;background:#ffffff0a;color:#d9daef;border-radius:0;font-size:12px;box-shadow:none;padding:0}.key strong{display:block;font-size:18px}.key.active{background:#ffffff25;color:white}
+.feedback{height:28px;text-align:center;font-weight:950;letter-spacing:.16em;color:var(--cyan);font-size:17px;text-shadow:0 0 15px currentColor}
+.controls{display:flex;gap:8px}.controls button{flex:1;padding:12px}.hidden{display:none!important}
+.result{text-align:center}.grade{font-size:62px;font-weight:1000;color:var(--lime);letter-spacing:-.08em}.result h2{font-size:28px;margin:4px}.result .big{font-size:36px;font-weight:950;margin:12px}
+footer{text-align:center;color:#666985;font-size:10px;letter-spacing:.1em;padding:4px}
+@media(max-height:740px){.app{min-height:calc(100dvh - 20px);gap:8px}.board{min-height:350px}.panel{padding:15px}}
+</style>
+</head>
+<body>
+<main class="app">
+  <header class="top"><div class="brand">BEAT<span> TAP</span></div><div class="tag">RHYTHM ARCADE / 001</div></header>
+  <section id="menu" class="panel">
+    <div class="eyebrow">FEEL THE BEAT</div>
+    <h1>DON'T JUST<br><em>LISTEN.</em><br>PLAY.</h1>
+    <p>Лови ноты на линии удара. Попадай в ритм, собирай комбо и не теряй бит.</p>
+    <div class="row" style="margin:18px 0 10px">
+      <label style="flex:1"><div class="small" style="margin-bottom:7px">СКОРОСТЬ</div><select id="difficulty"><option value="easy">EASY · спокойно</option><option value="normal" selected>NORMAL · ровный бит</option><option value="hard">HARD · быстро</option></select></label>
+      <label style="flex:1"><div class="small" style="margin-bottom:7px">ТРЕК</div><select id="track"><option value="neon">NEON PULSE · original</option><option value="night">NIGHT DRIVE · original</option></select></label>
+    </div>
+    <button id="start" style="width:100%;margin-top:10px">НАЧАТЬ ИГРУ →</button>
+    <div class="small" style="margin-top:14px">Управление: клавиши D F J K или касание дорожек.</div>
+  </section>
+  <section id="game">
+    <div class="gamehead"><div><div class="small">SCORE</div><div class="score" id="score">000000</div></div><div style="text-align:right"><div class="small">COMBO</div><div class="combo" id="combo">×0</div></div></div>
+    <div class="stats"><div class="stat"><b id="perfect">0</b><span>PERFECT</span></div><div class="stat"><b id="great">0</b><span>GREAT</span></div><div class="stat"><b id="miss">0</b><span>MISS</span></div></div>
+    <div class="feedback" id="feedback">READY?</div>
+    <div class="board" id="board">
+      <div class="lane" data-lane="0"></div><div class="lane" data-lane="1"></div><div class="lane" data-lane="2"></div><div class="lane" data-lane="3"></div>
+      <div class="hitline"></div>
+      <div class="keys"><button class="key" data-hit="0"><strong>D</strong> TAP</button><button class="key" data-hit="1"><strong>F</strong> TAP</button><button class="key" data-hit="2"><strong>J</strong> TAP</button><button class="key" data-hit="3"><strong>K</strong> TAP</button></div>
+    </div>
+    <div class="controls"><button class="secondary" id="pause">Ⅱ ПАУЗА</button><button class="secondary" id="quit">ВЫЙТИ</button></div>
+  </section>
+  <section id="result" class="panel result hidden">
+    <div class="eyebrow">TRACK COMPLETE</div><div class="grade" id="grade">A</div><h2 id="resultTitle">NICE RUN.</h2>
+    <div class="big" id="finalScore">0</div><div class="small">FINAL SCORE</div>
+    <div class="stats" style="margin:18px 0"><div class="stat"><b id="rPerfect">0</b><span>PERFECT</span></div><div class="stat"><b id="rGreat">0</b><span>GREAT</span></div><div class="stat"><b id="rMiss">0</b><span>MISS</span></div></div>
+    <button id="again" style="width:100%">ИГРАТЬ ЕЩЁ →</button><button id="home" class="secondary" style="width:100%;margin-top:9px">В МЕНЮ</button>
+  </section>
+  <footer>BEAT TAP · ORIGINAL SYNTH BEATS · NO DOWNLOADS REQUIRED</footer>
+</main>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+const menu=$('menu'),game=$('game'),result=$('result'),board=$('board'),lanes=[...document.querySelectorAll('.lane')];
+const keys=[...document.querySelectorAll('.key')];
+let notes=[],running=false,paused=false,raf=0,last=0,spawn=0,score=0,combo=0,perfect=0,great=0,miss=0,elapsed=0,duration=55000,beat=560,speed=360,audio=null,master=null,nextBeat=0,track='neon';
+const colors=['#ff4da6','#45e6ff','#9b75ff','#c5ff65'];
+const settings={easy:{beat:690,speed:300},normal:{beat:560,speed:360},hard:{beat:430,speed:440}};
+function audioStart(){try{const AudioCtx=window.AudioContext||window.webkitAudioContext;if(!AudioCtx)return;audio=new AudioCtx();master=audio.createGain();master.gain.value=.24;master.connect(audio.destination);audio.resume().then(()=>{if(running&&!paused){nextBeat=audio.currentTime+.05;scheduleBeat();}}).catch(()=>{});}catch(e){}}
+function tone(t,f,d=.09,type='sine',vol=.2){if(!audio)return;let o=audio.createOscillator(),g=audio.createGain();o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(master);o.start(t);o.stop(t+d+.02)}
+function kick(t){if(!audio)return;let o=audio.createOscillator(),g=audio.createGain();o.type='sine';o.frequency.setValueAtTime(120,t);o.frequency.exponentialRampToValueAtTime(42,t+.12);g.gain.setValueAtTime(.45,t);g.gain.exponentialRampToValueAtTime(.001,t+.14);o.connect(g);g.connect(master);o.start(t);o.stop(t+.15)}
+function scheduleBeat(){if(!audio||!running||paused)return;let now=audio.currentTime;while(nextBeat<now+0.15){let n=Math.round((nextBeat-audio.currentTime)/(beat/1000));kick(nextBeat);if(n%2===1)tone(nextBeat,track==='night'?220:330,.11,'triangle',.07);nextBeat+=beat/1000;}setTimeout(scheduleBeat,35)}
+function start(){cancelAnimationFrame(raf);notes.forEach(n=>n.el.remove());notes=[];score=combo=perfect=great=miss=elapsed=0;spawn=0;last=0;paused=false;track=$('track').value;let s=settings[$('difficulty').value];beat=s.beat;speed=s.speed;duration=55000;nextBeat=0;
+$('score').textContent='000000';$('combo').textContent='×0';$('perfect').textContent='0';$('great').textContent='0';$('miss').textContent='0';$('feedback').textContent='GET READY';menu.style.display='none';result.classList.add('hidden');game.style.display='flex';running=true;audioStart();raf=requestAnimationFrame(loop)}
+function spawnNote(){let lane=Math.floor(Math.random()*4),el=document.createElement('div');el.className='note';el.style.color=colors[lane];el.style.background=colors[lane];lanes[lane].appendChild(el);notes.push({lane,y:-25,el,hit:false})}
+function loop(t){if(!running||paused)return;if(!last)last=t;let dt=Math.min(40,t-last);last=t;elapsed+=dt;spawn+=dt;let interval=beat*(track==='night'?0.92:1);
+while(spawn>interval){spawn-=interval;spawnNote();if(Math.random()>.72)spawnNote();}
+let h=board.clientHeight-78-9;
+for(let i=notes.length-1;i>=0;i--){let n=notes[i];n.y+=speed*dt/1000;n.el.style.transform=`translateY(${n.y}px)`;if(n.y>h+25){n.el.remove();notes.splice(i,1);if(!n.hit){miss++;combo=0;update();flash('MISS','#ff647c')}}}
+if(elapsed>=duration){finish();return}raf=requestAnimationFrame(loop)}
+function hit(lane){if(!running||paused)return;let h=board.clientHeight-78-9,best=null,dist=1e9;for(let n of notes){if(n.lane!==lane||n.hit)continue;let d=Math.abs((n.y+9)-h);if(d<dist){dist=d;best=n}}
+keys[lane].classList.add('active');setTimeout(()=>keys[lane].classList.remove('active'),90);
+if(best&&dist<70){best.hit=true;best.el.remove();notes.splice(notes.indexOf(best),1);if(dist<22){perfect++;score+=100+Math.min(combo,50)*2;flash('PERFECT','#c5ff65')}else{great++;score+=65+Math.min(combo,50);flash('GREAT','#45e6ff')}combo++;}else{miss++;combo=0;flash('MISS','#ff647c')}update()}
+function update(){$('score').textContent=String(score).padStart(6,'0');$('combo').textContent='×'+combo;$('perfect').textContent=perfect;$('great').textContent=great;$('miss').textContent=miss}
+function flash(txt,color){$('feedback').textContent=txt;$('feedback').style.color=color}
+function finish(){running=false;cancelAnimationFrame(raf);if(audio){audio.close();audio=null}game.style.display='none';result.classList.remove('hidden');let total=perfect+great+miss,accuracy=total?(perfect+great*.65)/total:0,grade=accuracy>.92?'S':accuracy>.8?'A':accuracy>.65?'B':accuracy>.45?'C':'D';$('grade').textContent=grade;$('resultTitle').textContent=grade==='S'?'FLAWLESS ENERGY':grade==='A'?'NICE RUN.':grade==='B'?'KEEP THE GROOVE.':'ONE MORE TRY?';$('finalScore').textContent=score.toLocaleString('ru-RU');$('rPerfect').textContent=perfect;$('rGreat').textContent=great;$('rMiss').textContent=miss;let best=+(localStorage.getItem('beattap-best')||0);if(score>best)localStorage.setItem('beattap-best',score)}
+function stop(){running=false;cancelAnimationFrame(raf);if(audio){audio.close();audio=null}notes.forEach(n=>n.el.remove());notes=[];game.style.display='none';menu.style.display='block';result.classList.add('hidden')}
+function pause(){if(!running)return;paused=!paused;$('pause').textContent=paused?'▶ ПРОДОЛЖИТЬ':'Ⅱ ПАУЗА';if(paused){if(audio)audio.suspend();}else{last=0;if(audio)audio.resume().then(()=>{if(running&&!paused){nextBeat=audio.currentTime+.05;scheduleBeat();}}).catch(()=>{});raf=requestAnimationFrame(loop)}}
+$('start').onclick=start;$('again').onclick=start;$('home').onclick=stop;$('quit').onclick=stop;$('pause').onclick=pause;
+keys.forEach((k,i)=>k.addEventListener('pointerdown',e=>{e.preventDefault();hit(i)}));
+lanes.forEach((l,i)=>l.addEventListener('pointerdown',()=>hit(i)));
+window.addEventListener('keydown',e=>{let map={d:0,f:1,j:2,k:3, arrowleft:0,arrowdown:1,arrowup:2,arrowright:3};let k=e.key.toLowerCase();if(k in map&&!e.repeat)hit(map[k]);if(k===' '){e.preventDefault();pause()}});
+})();
+</script>
+</body></html>
